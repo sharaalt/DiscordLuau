@@ -29,7 +29,7 @@
 
 class BackendManager {
 	public:
-		BackendManager(std::shared_ptr<LuauContext> _context);
+		BackendManager(LuauContext* _context);
 		
 		// Lifecycle Functions
 		void initialize();

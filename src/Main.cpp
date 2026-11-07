@@ -11,8 +11,8 @@ int main() {
 	asio::io_context context;	
 	DiscordClient manager(context);
 
-	std::shared_ptr<LuauContext> cntxt = std::make_shared<LuauContext>(manager);
-	BackendManager luauVm(cntxt);
+	LuauContext cntxt = manager.returnContext();
+	BackendManager luauVm(&cntxt);
 
 	luauVm.initialize();
 
@@ -22,7 +22,7 @@ int main() {
 		context.run();
 	});
 
-	manager.connect(token);
+	//manager.connect(token);
 	
 	workGuard.reset();
 	networkThread.join();

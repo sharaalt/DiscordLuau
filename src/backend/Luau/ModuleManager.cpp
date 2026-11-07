@@ -77,8 +77,13 @@ bool ModuleManager::loadModule(std::filesystem::path& modulePath, lua_State* sta
 	auto lockedCompiler = compiler.lock();
 
 	// Validate the weak ptrs.
-	if (!lockedRuntime || !lockedCompiler) {
-		std::cerr << "[ModuleManager] - Runtime or compiler pointer(s) are invalid.\n";
+	if (!lockedRuntime ) {
+		std::cerr << "[ModuleManager] - Runtime pointer invalid.\n";
+		return false;
+	}
+
+	if (!lockedCompiler) {
+		std::cerr << "[ModuleManager] - Compiler pointer invalid.\n";
 		return false;
 	}
 
@@ -156,8 +161,7 @@ void ModuleManager::cacheModule(std::filesystem::path& modulePath, lua_State* st
 	return;
 }
 
-std::optional<int> ModuleManager::isCached(std::filesystem::path& modulePath) {
-	std::cout << modulePath << '\n';
+std::optional<int> ModuleManager::isCached(const std::filesystem::path& modulePath) {
 	auto cacheModule = cache.find(modulePath);
 
 	if (cacheModule == cache.end()) {

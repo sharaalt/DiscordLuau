@@ -3,12 +3,14 @@
 
 #include <iostream>
 #include <functional>
+#include <memory>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>
 #include <luau/luacode.h>
 #include <nlohmann/json.hpp>
 
+class EventDispatcher;
 class DiscordClient;
 
 struct CallbackType {
@@ -39,6 +41,7 @@ struct LuauStateDeleter {
 
 struct LuauContext {
 	DiscordClient& discordClient;
+	std::weak_ptr<EventDispatcher> dispatcher;
 };
 
 #endif // TYPES_HPP

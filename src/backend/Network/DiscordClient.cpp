@@ -16,9 +16,10 @@ DiscordClient::DiscordClient(asio::io_context& context) : _context(context), _st
 // ==================
 // === Public API ===
 // ==================
-void DiscordClient::connect(const std::string& token) {
-	// Move the token out of scope and into the client.
+void DiscordClient::connect(const std::string& token, const int& intents) {
+	// Move the intents and token.
 	_token = std::move(token);
+	_intents = intents;
 
 	_dispatcher->once("NetworkConnect", [](const nlohmann::json&) {
 		std::cout << "[DiscordClient] - Successfully connected bot to websocket." << '\n';
@@ -30,6 +31,10 @@ void DiscordClient::connect(const std::string& token) {
 
 void DiscordClient::disconnect() {
 
+}
+
+LuauContext DiscordClient::returnContext() {
+	return { *this, std::weak_ptr<EventDispatcher>(_dispatcher) };
 }
 
 // ==================
@@ -56,8 +61,12 @@ void DiscordClient::initalize() {
 		int sequenceNumber = data["s"];
 		_sequenceNumber = sequenceNumber;
 
+		std::cout << "Field: " << tField << '\n';
+		_dispatcher->emit(tField, data);
+
 		if (tField == "READY") {
 			identified = true;
+			return;
 		};
 	});
 
@@ -93,7 +102,7 @@ void DiscordClient::identify() {
 		{ "op", 2, },
 		{ "d",{
 			{ "token", _token },
-			{ "intents", 0 },
+			{ "intents", _intents },
 			{ "properties",{
 				{ "$os", "NULL" },
 				{ "$browser", "NULL" },

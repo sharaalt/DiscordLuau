@@ -24,8 +24,10 @@ class DiscordClient {
 	public:
 		DiscordClient(asio::io_context& context);
 
-		void connect(const std::string& token);
+		void connect(const std::string& token, const int& intents);
 		void disconnect();
+
+		LuauContext returnContext();
 	private:
 		// Private Funcs
 		void initalize();
@@ -48,6 +50,7 @@ class DiscordClient {
 		asio::steady_timer _timer;
 		asio::steady_timer _ackTimer;
 		std::string _token;
+		int _intents;
 
 		int _heartbeatInterval;
 		int _sequenceNumber = NULL;

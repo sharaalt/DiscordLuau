@@ -30,7 +30,7 @@ bool LuauRuntime::executeBytecode(std::vector<char> bytecode, const char* chunkN
 	};
 
 	// If the pcall function doesn't return LUA_OK an error has occured.
-	if (lua_pcall(&_state, 0, 0, 0) != LUA_OK) {
+	if (lua_pcall(&_state, 0, 1, 0) != LUA_OK) {
 		// Extract the error message.
 		const char* errorMessage = lua_tostring(&_state, -1);
 		lua_pop(&_state, 1);

@@ -32,7 +32,8 @@
 class ModuleManager {
 	public:
 		ModuleManager(std::weak_ptr<LuauCompiler> _compiler, std::weak_ptr<LuauRuntime> _runtime);
-	
+		~ModuleManager() = default;
+
 		int requireModule(lua_State* state);
 
 		// Cache Functions
@@ -42,7 +43,7 @@ class ModuleManager {
 		bool loadModule(std::filesystem::path& modulePath, lua_State* state);
 		std::variant<int, std::filesystem::path, std::monostate> findModule(std::string& sourcePath, std::string& modulePath);
 		void cacheModule(std::filesystem::path& modulePath, lua_State* state);
-		std::optional<int> isCached(std::filesystem::path& modulePath);
+		std::optional<int> isCached(const std::filesystem::path& modulePath);
 
 		// Variables
 		std::weak_ptr<LuauCompiler> compiler;

@@ -5,6 +5,7 @@
 *.userosscache
 *.sln.docstates
 include/Secrets.hpp
+scripts/secrets.luau
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs

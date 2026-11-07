@@ -1,6 +1,6 @@
 #include <luau/BackendManager.hpp>
 
-BackendManager::BackendManager(std::shared_ptr<LuauContext> _context) : context(_context) {}
+BackendManager::BackendManager(LuauContext* _context) : context(_context) {}
 
 // =================
 // === Public API == 
@@ -26,12 +26,13 @@ void BackendManager::initialize() {
 	luaL_openlibs(state.get());
 
 	// Set up the bindings class also.
+	compiler = std::make_shared<LuauCompiler>();
 	bindings = std::make_unique<BindingManager>(*state.get(), std::weak_ptr<LuauContext>(context));
 	runtime = std::make_unique<LuauRuntime>(*rawState);
 	manager = std::make_unique<ModuleManager>(std::weak_ptr<LuauCompiler>(compiler), std::weak_ptr<LuauRuntime>(runtime));
 
 	// Store global variables.
-	lua_pushlightuserdata(state.get(), &manager);
+	lua_pushlightuserdata(state.get(), manager.get());
 	lua_setfield(state.get(), LUA_REGISTRYINDEX, "ModuleManager");
 
 	// Register the bindings.
