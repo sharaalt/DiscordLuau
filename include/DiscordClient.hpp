@@ -61,6 +61,7 @@ class DiscordClient {
 
 		// Dependencies
 		std::shared_ptr<EventDispatcher> _dispatcher = std::make_shared<EventDispatcher>();
+		std::shared_ptr<HttpManager> _httpManager = std::make_shared<HttpManager>(_context);
 		MessageRouter _messageRouter;
 		NetworkManager _networkManager;
 };

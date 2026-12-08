@@ -6,13 +6,11 @@
 #include "luau/BackendManager.hpp"
 
 int main() {
-	lua_State* L = nullptr;
-
 	asio::io_context context;	
 	DiscordClient manager(context);
 
-	LuauContext cntxt = manager.returnContext();
-	BackendManager luauVm(&cntxt);
+	std::shared_ptr<LuauContext> cntxt = std::make_shared<LuauContext>(manager.returnContext());
+	BackendManager luauVm(cntxt);
 
 	luauVm.initialize();
 
@@ -21,8 +19,6 @@ int main() {
 	std::thread networkThread([&context]() {
 		context.run();
 	});
-
-	//manager.connect(token);
 	
 	workGuard.reset();
 	networkThread.join();

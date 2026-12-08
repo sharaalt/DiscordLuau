@@ -19,7 +19,7 @@ Discord.__index = Discord
 
 function Discord:setIntents(intent: number): ()
 	if typeof(intent) ~= "number" then
-		print("[DiscordClient] - Type of intent must be a number.\n")
+		print("[DiscordClientLuau] - Type of intent must be a number.\n")
 		return
 	end
 
@@ -34,21 +34,25 @@ end
 
 function Discord:connect(token: string): ()
 	if typeof(token) ~= "string" then
-		print("[DiscordClient] - Type of token must be a string.\n")
+		print("[DiscordClientLuau] - Type of token must be a string.\n")
 		return
 	end
 
 	native.connect(token, self.intents)
-	print("[DiscordClient] - Successfully sent token to the backend.")
+	print("[DiscordClientLuau] - Successfully sent token to the backend.")
 end
 
 function Discord:on(eventName: string, callback: any): ()
 	if typeof(eventName) ~= "string" then
-		print("[DiscordClient] - Type of eventName must be a string.\n")
+		print("[DiscordClientLuau] - Type of eventName must be a string.\n")
 		return
 	end
 
 	native.on(eventName, callback)
+end
+
+function Discord:disconnect(): ()
+	native.disconnect()
 end
 
 return Discord

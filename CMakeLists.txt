@@ -5,10 +5,6 @@ project(DiscordLuau
 	LANGUAGES CXX
 )
 
-if (MSVC)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /bigobj")
-endif()
-
 # CXX Configuration
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -36,6 +32,11 @@ file(COPY "${CMAKE_SOURCE_DIR}/scripts"
 add_executable(DiscordLuau
 	${DISCORD_SOURCE}
 )
+
+if (MSVC)
+    target_compile_options(DiscordLuau PRIVATE /bigobj /Zi)
+    target_link_options(DiscordLuau PRIVATE /INCREMENTAL)
+endif()
 
 target_include_directories(DiscordLuau
     PRIVATE

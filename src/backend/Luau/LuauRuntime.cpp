@@ -50,5 +50,7 @@ bool LuauRuntime::executeBytecode(std::vector<char> bytecode, const char* chunkN
 		return false;
 	}
 
+	std::cout << "[LuauRuntime] - Sucessfully executed bytecode.\n";
+
 	return true;
 }

@@ -6,6 +6,7 @@
 #include <memory>
 
 #include <Types.hpp>
+#include <luau/Bindings/Utils/MessageClass.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>

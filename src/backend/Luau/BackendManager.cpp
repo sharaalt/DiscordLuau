@@ -1,6 +1,13 @@
 #include <luau/BackendManager.hpp>
 
-BackendManager::BackendManager(LuauContext* _context) : context(_context) {}
+namespace UtilFunctions {
+	static void destroyMessagePtr(lua_State* state, void* data) {
+		auto* message = static_cast<std::shared_ptr<MessageClass>*>(data);
+		message->~shared_ptr();
+	}
+}
+
+BackendManager::BackendManager(std::shared_ptr<LuauContext> _context) : context(_context) {}
 
 // =================
 // === Public API == 
@@ -35,12 +42,19 @@ void BackendManager::initialize() {
 	lua_pushlightuserdata(state.get(), manager.get());
 	lua_setfield(state.get(), LUA_REGISTRYINDEX, "ModuleManager");
 
+	// Link metatable deconstructors.
+	lua_setuserdatadtor(state.get(), 1, UtilFunctions::destroyMessagePtr);
+
 	// Register the bindings.
-	bindings->registerBindings();
 	bindings->registerFunction("require", StaticRequire);
+	bindings->registerBindings();
 
-	this->executeMain();
-
+	if (auto weakDispatcher = context->dispatcher.lock()) {
+		weakDispatcher->once("NetworkConnect", [this](const nlohmann::json&) {
+			this->executeMain();
+		});
+	};
+	
 	// Update the VM active to true and print success.
 	vmActive = true;
 	std::cout << "[BackendManager] - Luau VM initalized." << '\n';

@@ -40,7 +40,7 @@ namespace NetworkErrors {
 	}
 }
 
-NetworkManager::NetworkManager(asio::io_context& context, std::shared_ptr<EventDispatcher> dispatcher) : ioContext(context), sslContext(asio::ssl::context::tls_client), _resolver(ioContext), _dispatcher(dispatcher), _websocket(ioContext, sslContext) {
+NetworkManager::NetworkManager(asio::io_context& context, std::shared_ptr<EventDispatcher> dispatcher, std::shared_ptr<HttpManager> manager) : ioContext(context), sslContext(asio::ssl::context::tls_client), _resolver(ioContext), _dispatcher(dispatcher), _httpManager(manager), _websocket(ioContext, sslContext) {
 	// Sets default SSL verification method and default paths.
 	sslContext.set_verify_mode(asio::ssl::verify_peer);
 	sslContext.set_default_verify_paths();
@@ -50,10 +50,10 @@ NetworkManager::NetworkManager(asio::io_context& context, std::shared_ptr<EventD
 // === Public API ===
 // ==================
 void NetworkManager::connect(const std::string& host, const std::string& port, const std::string& path) {	
-	//if (isConnected) {
-	//	std::cout << "[NetworkManager] - Websocket already connected." << '\n';
-	//	return;
-	//}
+	if (isConnected) {
+		std::cout << "[NetworkManager] - Websocket already connected." << '\n';
+		return;
+	}
 
 	// Initalize network variables.
 	_host = host;
@@ -61,11 +61,11 @@ void NetworkManager::connect(const std::string& host, const std::string& port, c
 	_path = path;
 
 	// Get results and begin connection process.
-	auto results = resolve(host, port);
+	auto results = resolve();
 	tcpConnection(results);
 
-	// Emit a empty network event once connected.
-	_dispatcher->emit("NetworkConnect", {});
+	// Establish HTTPManager connection next.
+	_httpManager->connect(_host);
 }
 
 
@@ -144,9 +144,9 @@ const bool NetworkManager::getIsConnected() {
 // ==================
 // == Private API ===
 // ==================
-asio::ip::tcp::resolver::results_type NetworkManager::resolve(const std::string& host, const std::string& port) {
+asio::ip::tcp::resolver::results_type NetworkManager::resolve() {
 	// Performs DNS lookup on path and port.
-	auto results = _resolver.resolve(host, port);
+	auto results = _resolver.resolve(_host, _port);
 
 	return results;
 }
@@ -184,6 +184,9 @@ void NetworkManager::websocketHandshake() {
 		// Indicate the connection has been establish and print success.
 		isConnected = true;
 		std::cout << "[NetworkManager] - Websocket connection established." << '\n';
+
+		// Emit a empty network event once connected.
+		_dispatcher->emit("NetworkConnect", {});
 
 		// Begin reading operations.
 		this->asyncRead();

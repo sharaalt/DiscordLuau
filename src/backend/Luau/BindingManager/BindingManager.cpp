@@ -8,6 +8,7 @@ void BindingManager::registerBindings() {
 
 	// Register bindings with the locked context.
 	discordNative.registerBindings(_state, cntxt.get());
+	messageNative.registerBindings(_state, cntxt.get());
 
 	// Print a success message.
 	std::cout << "[BindingManager] - Successfully registered bindings." << '\n';
@@ -35,3 +36,7 @@ void BindingManager::registerFunction(const char* funcName, lua_CFunction func) 
 }
 
 void BindingManager::registerLibrary(const char* libName) {}
+
+bool BindingManager::isInitialized() const {
+	return initialized;
+}

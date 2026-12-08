@@ -26,6 +26,7 @@
 #include <boost/beast/websocket.hpp>
 
 #include "EventDispatcher.hpp"
+#include "HttpManager.hpp"
 
 namespace asio = boost::asio;
 namespace beast = boost::beast;
@@ -35,7 +36,7 @@ using tcp = asio::ip::tcp;
 
 class NetworkManager {
 	public:
-		NetworkManager(asio::io_context& context, std::shared_ptr<EventDispatcher> dispatcher);
+		NetworkManager(asio::io_context& context, std::shared_ptr<EventDispatcher> dispatcher, std::shared_ptr<HttpManager> manager);
 
 		void connect(const std::string& host, const std::string& port, const std::string& path);
 		void close();
@@ -46,23 +47,28 @@ class NetworkManager {
 		const bool getIsConnected();
 	private:
 		// Private Functions
-		boost::asio::ip::tcp::resolver::results_type resolve(const std::string& host, const std::string& port);
+		boost::asio::ip::tcp::resolver::results_type resolve();
 		void tcpConnection(asio::ip::tcp::resolver::results_type& results);
 		void tlsHandshake();
 		void websocketHandshake();
 
+		// Variables
 		asio::io_context& ioContext;
 		asio::ssl::context sslContext;
 		tcp::resolver _resolver;
 		
+		// Network Objects
 		beast::flat_buffer _buffer;
 		websocket::stream<
 			beast::ssl_stream<beast::tcp_stream>
 		> _websocket;
-		std::shared_ptr<EventDispatcher> _dispatcher;
 
-		bool isConnected;
-		bool isClosing;
+		// Dependencies
+		std::shared_ptr<EventDispatcher> _dispatcher;
+		std::shared_ptr<HttpManager> _httpManager;
+
+		bool isConnected{};
+		bool isClosing{};
 
 		std::string _host;
 		std::string _port;

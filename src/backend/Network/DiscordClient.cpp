@@ -9,7 +9,10 @@ namespace ErrorHandlers {
 	}
 }
 
-DiscordClient::DiscordClient(asio::io_context& context) : _context(context), _strand(asio::make_strand(_context)), _timer(_context), _ackTimer(context), _networkManager(context, _dispatcher) {
+DiscordClient::DiscordClient(asio::io_context& context) : _context(context), _strand(asio::make_strand(_context)), _timer(_context), _ackTimer(context), _networkManager(context, _dispatcher, _httpManager) {
+	// Initalze the websocket.
+	_networkManager.connect(host, port, path);
+
 	this->initalize();
 }
 
@@ -20,17 +23,16 @@ void DiscordClient::connect(const std::string& token, const int& intents) {
 	// Move the intents and token.
 	_token = std::move(token);
 	_intents = intents;
-
-	_dispatcher->once("NetworkConnect", [](const nlohmann::json&) {
-		std::cout << "[DiscordClient] - Successfully connected bot to websocket." << '\n';
-	});
-
-	// Initalze the websocket.
-	_networkManager.connect(host, port, path);
 }
 
 void DiscordClient::disconnect() {
+	_dispatcher->once("NetworkDisconnect", [this](const nlohmann::json&) {
+		std::cout << "[DiscordClient] - Sucessfully disconnected the websocket connection." << '\n';
+		_context.stop();
+	});
 
+	// Close the websocket connection.
+	_networkManager.close();
 }
 
 LuauContext DiscordClient::returnContext() {
@@ -61,11 +63,21 @@ void DiscordClient::initalize() {
 		int sequenceNumber = data["s"];
 		_sequenceNumber = sequenceNumber;
 
-		std::cout << "Field: " << tField << '\n';
+		std::cout << "Inbound Field: " << tField << '\n';
 		_dispatcher->emit(tField, data);
 
 		if (tField == "READY") {
 			identified = true;
+			//nlohmann::json body = {
+			//	{ "context", "hello" }
+			//};
+
+			//std::map<std::string, std::string> headers;
+			//headers["Authorization"] = "Bot " + _token;
+			//headers["Content-Type"] = "application/json";
+
+			//_httpManager->request(http::verb::post, "/api/v10/channels/1551722848396255255/messages", body, headers);
+
 			return;
 		};
 	});

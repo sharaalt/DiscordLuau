@@ -16,7 +16,7 @@
 #include <memory>
 
 #include <Types.hpp>
-
+#include <luau/Bindings/Utils/MessageBindings.hpp>
 #include <luau/Bindings/DiscordBindings.hpp>
 
 #include <luau/lualib.h>
@@ -35,6 +35,7 @@ class BindingManager {
 	private:
 		// Classes
 		DiscordBindings discordNative;
+		MessageBindings messageNative;
 
 		// Variables
 		std::weak_ptr<LuauContext> context;

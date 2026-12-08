@@ -7,4 +7,5 @@ declare __DiscordNative: {
 	setIntents: (newIntent: number) -> (),
 	connect: (token: string) -> (),
 	on: (eventName: string, callback: callback) -> (),
+	disconnect: () -> ()
 }

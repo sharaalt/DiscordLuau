@@ -115,7 +115,7 @@ std::variant<int, std::filesystem::path, std::monostate> ModuleManager::findModu
 	std::filesystem::path combinedPath = parentPath / modPath;
 	std::filesystem::path normalizedPath = combinedPath.lexically_normal();
 
-	std::cout << normalizedPath << '\n';
+	//std::cout << "Normalized Path: " << normalizedPath << '\n';
 
 	// If the exstension isn't .luau add one.
 	if (normalizedPath.extension() != ".luau") {
@@ -156,7 +156,7 @@ void ModuleManager::cacheModule(std::filesystem::path& modulePath, lua_State* st
 
 	// Cache the module and print success.
 	cache.emplace(modulePath, modRef);
-	std::cout << "[ModuleManager] - Module has been cached.\n";
+	std::cout << "[ModuleManager] - " << modulePath.filename() << " has been cached.\n";
 
 	return;
 }
@@ -165,7 +165,7 @@ std::optional<int> ModuleManager::isCached(const std::filesystem::path& modulePa
 	auto cacheModule = cache.find(modulePath);
 
 	if (cacheModule == cache.end()) {
-		std::cout << "[ModuleManager] - No module cached at this path.\n";
+		std::cout << "[ModuleManager] - " << modulePath.filename() << " is not cached.\n";
 		return std::nullopt;
 	}
 

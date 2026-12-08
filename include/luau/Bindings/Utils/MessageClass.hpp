@@ -1,0 +1,35 @@
+/*
+	@file MessageClass.hpp
+	@author sharafzada
+	@date 2026-12-5
+	@brief JSON response wrapper.
+
+	Instead of handing back the raw JSON response from the
+	DiscordClient when an event occurs i.e. MESSAGE_CREATE
+	we return this wrapper class to the luau side.
+*/
+
+#ifndef MESSAGE_CLASS_HPP
+#define MESSAGE_CLASS_HPP
+
+#include <iostream>
+#include <vector>
+#include <memory>
+
+#include <Types.hpp>
+
+#include <luau/lualib.h>
+#include <luau/lua.h>
+#include <luau/luacode.h>
+
+class MessageClass : public std::enable_shared_from_this<MessageClass> {
+	public:
+		MessageClass(const nlohmann::json& data);
+
+		void helloWorld();
+	private:
+		// Variables
+		const nlohmann::json& _data;
+};
+
+#endif // !MESSAGE_CLASS_HPP

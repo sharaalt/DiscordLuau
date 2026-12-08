@@ -21,6 +21,7 @@
 #include <luau/lua.h>
 #include <luau/luacode.h>
 
+#include <EventDispatcher.hpp>
 #include <Types.hpp>
 #include <luau/LuauCompiler.hpp>
 #include <luau/LuauRuntime.hpp>
@@ -29,7 +30,7 @@
 
 class BackendManager {
 	public:
-		BackendManager(LuauContext* _context);
+		BackendManager(std::shared_ptr<LuauContext> _context);
 		
 		// Lifecycle Functions
 		void initialize();
