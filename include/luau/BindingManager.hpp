@@ -17,7 +17,7 @@
 
 #include <Types.hpp>
 #include <luau/Bindings/Utils/MessageBindings.hpp>
-#include <luau/Bindings/DiscordBindings.hpp>
+#include <luau/Bindings/core/DiscordBindings.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>
