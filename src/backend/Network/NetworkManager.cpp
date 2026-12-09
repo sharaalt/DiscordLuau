@@ -65,7 +65,7 @@ void NetworkManager::connect(const std::string& host, const std::string& port, c
 	tcpConnection(results);
 
 	// Establish HTTPManager connection next.
-	_httpManager->connect(_host);
+	_httpManager->connect();
 }
 
 

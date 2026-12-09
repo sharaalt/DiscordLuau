@@ -12,6 +12,7 @@
 
 class EventDispatcher;
 class DiscordClient;
+class RestAPI;
 
 struct CallbackType {
 	std::function<void(const nlohmann::json&)> callback;
@@ -41,6 +42,7 @@ struct LuauStateDeleter {
 
 struct LuauContext {
 	DiscordClient& discordClient;
+	std::weak_ptr<RestAPI> RestAPI;
 	std::weak_ptr<EventDispatcher> dispatcher;
 };
 

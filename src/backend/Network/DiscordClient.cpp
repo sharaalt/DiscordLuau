@@ -4,7 +4,7 @@ namespace ErrorHandlers {
 	static void heartbeatError(const boost::system::error_code ec) {
 		if (ec) {
 			std::cerr << "[DiscordClient] - An error occured while handling heartbeat: " << ec.message() << '\n';
-			return;
+			return; 
 		}
 	}
 }
@@ -12,6 +12,8 @@ namespace ErrorHandlers {
 DiscordClient::DiscordClient(asio::io_context& context) : _context(context), _strand(asio::make_strand(_context)), _timer(_context), _ackTimer(context), _networkManager(context, _dispatcher, _httpManager) {
 	// Initalze the websocket.
 	_networkManager.connect(host, port, path);
+
+	_restApi = std::make_shared<RestAPI>(_token, _httpManager);
 
 	this->initalize();
 }
@@ -36,7 +38,7 @@ void DiscordClient::disconnect() {
 }
 
 LuauContext DiscordClient::returnContext() {
-	return { *this, std::weak_ptr<EventDispatcher>(_dispatcher) };
+	return { *this, std::weak_ptr<RestAPI>(_restApi), std::weak_ptr<EventDispatcher>(_dispatcher) };
 }
 
 // ==================
@@ -68,16 +70,6 @@ void DiscordClient::initalize() {
 
 		if (tField == "READY") {
 			identified = true;
-			//nlohmann::json body = {
-			//	{ "context", "hello" }
-			//};
-
-			//std::map<std::string, std::string> headers;
-			//headers["Authorization"] = "Bot " + _token;
-			//headers["Content-Type"] = "application/json";
-
-			//_httpManager->request(http::verb::post, "/api/v10/channels/1551722848396255255/messages", body, headers);
-
 			return;
 		};
 	});

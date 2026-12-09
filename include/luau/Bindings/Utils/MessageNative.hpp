@@ -28,6 +28,7 @@ class MessageNative {
 		MessageNative() = default;
 
 		static int reply(lua_State* state);
+		static int isBot(lua_State* state);
 };
 
 #endif // !MESSAGE_NATIVE_HPP

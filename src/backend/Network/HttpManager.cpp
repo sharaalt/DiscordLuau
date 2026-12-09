@@ -1,6 +1,6 @@
 #include <HttpManager.hpp>
 
-HttpManager::HttpManager(asio::io_context& context): _context(context), sslContext(asio::ssl::context::tls_client), _resolver(context), _stream(context, sslContext) {
+HttpManager::HttpManager(asio::io_context& context, const std::string& host): _context(context), sslContext(asio::ssl::context::tls_client), _resolver(context), _stream(context, sslContext), _host(host) {
 	// Sets default SSL verification method and default paths.
 	sslContext.set_verify_mode(asio::ssl::verify_peer);
 	sslContext.set_default_verify_paths();
@@ -9,18 +9,15 @@ HttpManager::HttpManager(asio::io_context& context): _context(context), sslConte
 // ===================
 // === Public API ====
 // ===================
-void HttpManager::connect(const std::string& host) {
+void HttpManager::connect() {
 	// If the manager is already initialized return.
 	if (initialized) {
 		std::cerr << "\033[1;31m[HttpManager] - Manager alraedy initialized." << "\033[0m\n";
 		return;
 	}
 
-	// Set the HTTP variables.
-	_host = host;
-
 	// Begin the connection process.
-	this->resolve();
+	resolve();
 }
 
 void HttpManager::close() {
@@ -39,20 +36,20 @@ void HttpManager::request(http::verb type, const std::string& target, const nloh
 	}
 
 	// Create a new HTTP request and set the host.
-	http::request<http::string_body> req{type, target, 11};
-	req.set(beast::http::field::host, _host);
+	std::shared_ptr<http::request<http::string_body>> req = std::make_shared<http::request<http::string_body>>(type, target, 11);
+	req->set(beast::http::field::host, _host);
 
 	// Set the headers.
 	for (const auto& [name, value] : headers) {
-		req.set(name, value);
+		req->set(name, value);
 	}
 
 	// Set the request values and prepare the payload.
-	req.body() = data.dump();
-	req.prepare_payload();
+	req->body() = data.dump();
+	req->prepare_payload();
 
 	// Write the data to the host.
-	beast::http::async_write(_stream, req, [this](boost::system::error_code ec, std::size_t) {
+	beast::http::async_write(_stream, *req, [req](boost::system::error_code ec, std::size_t) {
 		// Check for any errors that occur.
 		if (ec) {
 			std::cerr << "\033[1;31m[HttpManager] - An error occured while writing HTTP request: " << ec.message() << "\033[0m\n";
@@ -61,11 +58,11 @@ void HttpManager::request(http::verb type, const std::string& target, const nloh
 	});
 
 	// Setup a HTTP response object.
-	http::response<http::string_body> res;
+	std::shared_ptr<http::response<http::string_body>> res = std::make_shared<http::response<http::string_body>>();
 
 	// Read the response data.
-	beast::http::async_read(_stream, buffer, res, [this, res](boost::system::error_code ec, std::size_t) {
-		std::cout << "Result: " << res << '\n';
+	beast::http::async_read(_stream, buffer, *res, [res](boost::system::error_code ec, std::size_t) {
+		std::cout << "Result: " << res->result() << '\n';
 	});
 };
 
@@ -109,14 +106,18 @@ void HttpManager::tcpConnection(asio::ip::tcp::resolver::results_type& results) 
 }
 
 void HttpManager::tlsHandshake() {
+	// Retrive a shared ptr to the class.
+	auto sharedPtr = shared_from_this();
+
 	// Secures the TCP connection with TLS.
-	_stream.async_handshake(asio::ssl::stream_base::client, [](boost::system::error_code ec) {
+	_stream.async_handshake(asio::ssl::stream_base::client, [sharedPtr](boost::system::error_code ec) {
 		// If an error occurs throw it.
 		if (ec) {
 			std::cerr << "\033[1;31m[HttpManager] - An error has occured while securing TCP with TLS: " << ec.message() << "\033[0m\n";
 			return;
 		}
 		
+		sharedPtr->initialized = true;
 		std::cout << "[HttpManager] - Connection successfully established.\n";
 	});
 };

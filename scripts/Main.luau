@@ -13,5 +13,10 @@ DiscordClient:setIntents(intent)
 DiscordClient:connect(secrets.token)
 
 DiscordClient:on("MESSAGE_CREATE", function(message)
-	message:reply()
+	if message:isBot() then
+		print("It's a bot!\n")
+		return
+	end
+
+	message:reply("Welcome to C++ brother.")
 end)

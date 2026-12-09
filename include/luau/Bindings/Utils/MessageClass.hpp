@@ -16,6 +16,7 @@
 #include <vector>
 #include <memory>
 
+#include <RestAPI.hpp>
 #include <Types.hpp>
 
 #include <luau/lualib.h>
@@ -24,10 +25,14 @@
 
 class MessageClass : public std::enable_shared_from_this<MessageClass> {
 	public:
-		MessageClass(const nlohmann::json& data);
+		MessageClass(const nlohmann::json& data, std::weak_ptr<RestAPI> restApi);
 
-		void helloWorld();
+		void reply(std::string& message);
+		bool isBot() const;
 	private:
+		// Dependencies
+		std::weak_ptr<RestAPI> _restApi;
+
 		// Variables
 		const nlohmann::json& _data;
 };

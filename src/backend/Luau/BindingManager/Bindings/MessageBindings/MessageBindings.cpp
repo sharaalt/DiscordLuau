@@ -12,6 +12,9 @@ void MessageBindings::registerBindings(lua_State& state, LuauContext* context) {
 	lua_pushcfunction(&state, MessageNative::reply, "reply");
 	lua_setfield(&state, -2, "reply");
 
+	lua_pushcfunction(&state, MessageNative::isBot, "isBot");
+	lua_setfield(&state, -2, "isBot");
+
 	// Associate metatable tag.
 	lua_setuserdatametatable(&state, 1);
 }

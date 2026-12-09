@@ -1,6 +1,5 @@
 #include <luau/Bindings/Core/DiscordNative.hpp>
 
-
 // ==================
 // === Public API ===
 // ==================
@@ -85,6 +84,7 @@ int DiscordNative::on(lua_State* state) {
 	}
 
 	// Extract the event name and validate the function.
+	std::cout << "LuaType1: " << lua_type(state, 1) << '\n';
 	std::string eventName = luaL_checkstring(state, 1);
 	luaL_checktype(state, 2, LUA_TFUNCTION);
 
@@ -102,7 +102,7 @@ int DiscordNative::on(lua_State* state) {
 	}
 
 	// Setup the listener.
-	lockedDispatcher->on(eventName, [funcRef, eventName, state](const nlohmann::json& data) {
+	lockedDispatcher->on(eventName, [funcRef, eventName, context, state](const nlohmann::json& data) {
 		// Keep the ref alive for later uses.
 		lua_getref(state, funcRef);
 
@@ -110,12 +110,9 @@ int DiscordNative::on(lua_State* state) {
 			// Create a new user data object.
 			void* messageData = lua_newuserdatataggedwithmetatable(state, sizeof(std::shared_ptr<MessageClass>), 1);
 
-			std::shared_ptr<MessageClass> messageObj = std::make_shared<MessageClass>(data);
+			// Construct a new MessageClass and assign it with constructor new.
+			std::shared_ptr<MessageClass> messageObj = std::make_shared<MessageClass>(data, context->RestAPI);
 			new(messageData) std::shared_ptr<MessageClass>(messageObj);
-
-			std::cout << "Lua Type1: " << lua_type(state, 1) << '\n';
-			std::cout << "Lua Type2: " << lua_type(state, 2) << '\n';
-			std::cout << "Lua Type3: " << lua_type(state, 3) << '\n';
 		}
 		else {
 			jsonToTable(state, data);

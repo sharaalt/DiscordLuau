@@ -36,10 +36,10 @@ using tcp = asio::ip::tcp;
 
 class HttpManager : public std::enable_shared_from_this<HttpManager> {
 	public:
-		HttpManager(asio::io_context& context);
+		HttpManager(asio::io_context& context, const std::string& host);
 
 		// Lifecycle Functions
-		void connect(const std::string& host);
+		void connect();
 		void close();
 
 		// HTTP Functions

@@ -17,6 +17,7 @@
 #include <memory>
 
 #include "EventDispatcher.hpp"
+#include "RestAPI.hpp"
 #include "NetworkManager.hpp"
 #include "MessageRouter.hpp"
 
@@ -40,6 +41,7 @@ class DiscordClient {
 		void reconnect();
 
 		// Gateway Data
+		const std::string httpHost = "discord.com";
 		const std::string host = "gateway.discord.gg";
 		const std::string port = "443";
 		const std::string path = "/?v=10&encoding=json";
@@ -61,7 +63,8 @@ class DiscordClient {
 
 		// Dependencies
 		std::shared_ptr<EventDispatcher> _dispatcher = std::make_shared<EventDispatcher>();
-		std::shared_ptr<HttpManager> _httpManager = std::make_shared<HttpManager>(_context);
+		std::shared_ptr<HttpManager> _httpManager = std::make_shared<HttpManager>(_context, httpHost);
+		std::shared_ptr<RestAPI> _restApi;
 		MessageRouter _messageRouter;
 		NetworkManager _networkManager;
 };
