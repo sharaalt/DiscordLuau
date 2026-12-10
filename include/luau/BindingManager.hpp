@@ -16,8 +16,9 @@
 #include <memory>
 
 #include <Types.hpp>
-#include <luau/Bindings/Utils/MessageBindings.hpp>
-#include <luau/Bindings/core/DiscordBindings.hpp>
+#include <luau/Bindings/Utils/Message/MessageBindings.hpp>
+#include <luau/Bindings/Core/DiscordBindings.hpp>
+#include <luau/Bindings/Utils/Snowflake/SnowflakeBindings.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>
@@ -30,10 +31,12 @@ class BindingManager {
 		void registerBindings();
 		void registerFunction(const char* funcName, lua_CFunction function);
 		void registerLibrary(const char* libName);
+		void registerMetatableDtor(const int& metatableTag, lua_Destructor& callback);
 
 		bool isInitialized() const;
 	private:
 		// Classes
+		SnowflakeBindings snowflakeNative;
 		DiscordBindings discordNative;
 		MessageBindings messageNative;
 

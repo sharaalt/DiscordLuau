@@ -15,8 +15,10 @@
 #include <iostream>
 #include <vector>
 #include <memory>
+#include <unordered_map>
+#include <vector>
 
-#include <luau/Bindings/Utils/MessageClass.hpp>
+#include <luau/Bindings/Utils/Message/MessageClass.hpp>
 #include <Types.hpp>
 
 #include <luau/lualib.h>
@@ -27,8 +29,19 @@ class MessageNative {
 	public:
 		MessageNative() = default;
 
+		static int index(lua_State* state);
 		static int reply(lua_State* state);
 		static int isBot(lua_State* state);
+	private:
+		inline const static std::unordered_map<std::string, lua_CFunction> methods = {
+			{ "reply", MessageNative::reply },
+		};
+
+		inline const static std::unordered_map<std::string, lua_CFunction> properties = {
+			{ "isBot", MessageNative::isBot },
+		};
+
+		inline const static std::vector<std::string> inheritedMethods = { "id" };
 };
 
 #endif // !MESSAGE_NATIVE_HPP

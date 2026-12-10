@@ -1,11 +1,11 @@
 #include <luau/Bindings/Core/DiscordBindings.hpp>
 
-void DiscordBindings::registerBindings(lua_State& _state, LuauContext* context) {
+void DiscordBindings::registerBindings(lua_State& _state, LuauContext& context) {
 	// Create a new table for our bindings.
 	lua_createtable(&_state, 0, 3);
 
 	// Push the context as light user data to be used later.
-	lua_pushlightuserdata(&_state, context);
+	lua_pushlightuserdata(&_state, &context);
 	lua_setfield(&_state, LUA_REGISTRYINDEX, "LuauContext");
 
 	// Push the functions.

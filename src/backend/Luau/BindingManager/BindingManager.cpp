@@ -5,10 +5,12 @@ BindingManager::BindingManager(lua_State& state, std::weak_ptr<LuauContext> _con
 void BindingManager::registerBindings() {
 	// Lock the context.
 	auto cntxt = context.lock();
+	auto lockedcntxt = cntxt.get();
 
 	// Register bindings with the locked context.
-	discordNative.registerBindings(_state, cntxt.get());
-	messageNative.registerBindings(_state, cntxt.get());
+	snowflakeNative.registerBindings(_state, *lockedcntxt);
+	discordNative.registerBindings(_state, *lockedcntxt);
+	messageNative.registerBindings(_state, *lockedcntxt);
 
 	// Print a success message.
 	std::cout << "[BindingManager] - Successfully registered bindings." << '\n';
@@ -36,6 +38,10 @@ void BindingManager::registerFunction(const char* funcName, lua_CFunction func) 
 }
 
 void BindingManager::registerLibrary(const char* libName) {}
+
+void BindingManager::registerMetatableDtor(const int& metatableTag, lua_Destructor& callback) {
+	lua_setuserdatadtor(&_state, metatableTag, callback);
+};
 
 bool BindingManager::isInitialized() const {
 	return initialized;

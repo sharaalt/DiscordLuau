@@ -20,7 +20,7 @@
 #include <Types.hpp>
 #include <DiscordClient.hpp>
 #include <EventDispatcher.hpp>
-#include <luau/Bindings/Utils/MessageClass.hpp>
+#include <luau/Bindings/Utils/Message/MessageClass.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>

@@ -16,6 +16,7 @@
 #include <vector>
 #include <memory>
 
+#include <luau/Bindings/Utils/Snowflake/SnowflakeClass.hpp>
 #include <RestAPI.hpp>
 #include <Types.hpp>
 
@@ -23,7 +24,7 @@
 #include <luau/lua.h>
 #include <luau/luacode.h>
 
-class MessageClass : public std::enable_shared_from_this<MessageClass> {
+class MessageClass : public SnowflakeClass {
 	public:
 		MessageClass(const nlohmann::json& data, std::weak_ptr<RestAPI> restApi);
 

@@ -18,18 +18,19 @@
 #include <memory>
 
 #include <Types.hpp>
-#include <luau/Bindings/Utils/MessageClass.hpp>
+#include <luau/Bindings/Utils/Message/MessageClass.hpp>
 #include <luau/Bindings/Core/DiscordNative.hpp>
+#include <luau/Bindings/BaseBinding.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>
 #include <luau/luacode.h>
 
-class DiscordBindings {
+class DiscordBindings : public BaseBinding {
 	public:
 		DiscordBindings() = default;
 
-		void registerBindings(lua_State& _state, LuauContext* context);
+		void registerBindings(lua_State& _state, LuauContext& context);
 };
 
 #endif // !DISCORD_BINDINGS_HPP

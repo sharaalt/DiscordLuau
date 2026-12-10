@@ -1,4 +1,4 @@
-export type callback = (data: any) -> ()
+export type callback = (interaction: any) -> ()
 
 --[[
 	Exposes the C++ networking side to the luau side.

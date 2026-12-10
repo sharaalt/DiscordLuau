@@ -63,6 +63,7 @@ void HttpManager::request(http::verb type, const std::string& target, const nloh
 	// Read the response data.
 	beast::http::async_read(_stream, buffer, *res, [res](boost::system::error_code ec, std::size_t) {
 		std::cout << "Result: " << res->result() << '\n';
+		std::cout << "ResultJson: " << res->body() << '\n';
 	});
 };
 

@@ -16,18 +16,19 @@
 #include <vector>
 #include <memory>
 
-#include <luau/Bindings/Utils/MessageNative.hpp>
+#include <luau/Bindings/Utils/Message/MessageNative.hpp>
+#include <luau/Bindings/BaseBinding.hpp>
 #include <Types.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>
 #include <luau/luacode.h>
 
-class MessageBindings {
+class MessageBindings : public BaseBinding {
 	public:
 		MessageBindings() = default;
 
-		void registerBindings(lua_State& _state, LuauContext* context);
+		void registerBindings(lua_State& _state, LuauContext& context);
 	private:
 		MessageNative _native;
 };

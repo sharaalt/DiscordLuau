@@ -1,6 +1,6 @@
-#include <luau/Bindings/Utils/MessageClass.hpp>
+#include <luau/Bindings/Utils/Message/MessageClass.hpp>
 
-MessageClass::MessageClass(const nlohmann::json& data, std::weak_ptr<RestAPI> restApi) : _data(data), _restApi(restApi) {}
+MessageClass::MessageClass(const nlohmann::json& data, std::weak_ptr<RestAPI> restApi) : SnowflakeClass(data), _data(data), _restApi(restApi) {}
 
 // ==================
 // === Public API ===
