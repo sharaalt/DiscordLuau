@@ -21,11 +21,23 @@ int MessageNative::index(lua_State* state) {
 	}
 
 	// Loop through the known inherited methods/properties.
-	for (const auto& name : inheritedMethods) {
+	for (const auto& [name, tag] : inheritedMethods) {
 		if (std::strcmp(name.c_str(), key) == 0) {
 			// Get the associated metatable.
-			lua_getuserdatametatable(state, 2);
+			lua_getuserdatametatable(state, tag);
+			lua_getfield(state, -1, "__index");
 
+			// Copy the original key and userdata.
+			lua_pushvalue(state, 1);
+			lua_pushvalue(state, 2);
+
+			// Remove the mt.
+			lua_remove(state, 3);
+
+			// Execute the __index function as a pcall.
+			if (lua_pcall(state, 2, 1, 0) != LUA_OK) {
+				luaL_error(state, "[MessageNativeIndex] - An error occured while invoking metatable index function: %s", lua_tostring(state, -1));
+			}
 
 			return 1;
 		}	

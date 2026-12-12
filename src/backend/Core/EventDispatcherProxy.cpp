@@ -1,4 +1,4 @@
-#include <EventDispatcherProxy.hpp>
+#include <core/Utils/EventDispatcherProxy.hpp>
 
 EventDispatcherProxy::EventDispatcherProxy(const int& callbackId, std::weak_ptr<EventDispatcher> dispatcher, const std::string& eventName) : _callbackId(callbackId), _dispatcher(dispatcher), _eventName(eventName) {}
 

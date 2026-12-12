@@ -17,9 +17,9 @@
 #include <vector>
 #include <memory>
 
-#include <Types.hpp>
-#include <DiscordClient.hpp>
-#include <EventDispatcher.hpp>
+#include <core/Utils/Types.hpp>
+#include <core/Networking/DiscordClient.hpp>
+#include <core/Utils/EventDispatcher.hpp>
 #include <luau/Bindings/Utils/Message/MessageClass.hpp>
 
 #include <luau/lualib.h>

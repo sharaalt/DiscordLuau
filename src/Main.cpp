@@ -2,7 +2,7 @@
 #include <thread>
 
 #include "Secrets.hpp"
-#include "DiscordClient.hpp"
+#include "core/Networking/DiscordClient.hpp"
 #include "luau/BackendManager.hpp"
 
 int main() {

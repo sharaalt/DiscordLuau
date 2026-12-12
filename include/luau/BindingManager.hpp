@@ -15,7 +15,7 @@
 #include <vector>
 #include <memory>
 
-#include <Types.hpp>
+#include <core/Utils/Types.hpp>
 #include <luau/Bindings/Utils/Message/MessageBindings.hpp>
 #include <luau/Bindings/Core/DiscordBindings.hpp>
 #include <luau/Bindings/Utils/Snowflake/SnowflakeBindings.hpp>

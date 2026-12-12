@@ -1,4 +1,4 @@
-#include <HttpManager.hpp>
+#include <core/Networking/HttpManager.hpp>
 
 HttpManager::HttpManager(asio::io_context& context, const std::string& host): _context(context), sslContext(asio::ssl::context::tls_client), _resolver(context), _stream(context, sslContext), _host(host) {
 	// Sets default SSL verification method and default paths.
@@ -12,7 +12,7 @@ HttpManager::HttpManager(asio::io_context& context, const std::string& host): _c
 void HttpManager::connect() {
 	// If the manager is already initialized return.
 	if (initialized) {
-		std::cerr << "\033[1;31m[HttpManager] - Manager alraedy initialized." << "\033[0m\n";
+		DEBUG_WARN("Manager already initialized.");
 		return;
 	}
 
@@ -23,7 +23,7 @@ void HttpManager::connect() {
 void HttpManager::close() {
 	// If the manager isn't initialized don't shutdown.
 	if (!initialized) {
-		std::cerr << "\033[1;31m[HttpManager] - Cannot shutdown if the manager isn't initialized." << "\033[0m\n";
+		DEBUG_WARN("Cannot shutdown if the manager isn't initalized.");
 		return;
 	}
 }
@@ -31,7 +31,7 @@ void HttpManager::close() {
 void HttpManager::request(http::verb type, const std::string& target, const nlohmann::json& data, const std::map<std::string, std::string>& headers) {
 	// If the manager isn't initiliazed we can't send any requests.
 	if (!initialized) {
-		std::cerr << "\033[1;31m[HttpManager] - Cannot send requests if the manager isn't initialized." << "\033[0m\n";
+		DEBUG_WARN("Cannot send requests if the manager isn't initialized.");
 		return;
 	}
 
@@ -52,7 +52,7 @@ void HttpManager::request(http::verb type, const std::string& target, const nloh
 	beast::http::async_write(_stream, *req, [req](boost::system::error_code ec, std::size_t) {
 		// Check for any errors that occur.
 		if (ec) {
-			std::cerr << "\033[1;31m[HttpManager] - An error occured while writing HTTP request: " << ec.message() << "\033[0m\n";
+			DEBUG_WARN("An error occured while writing HTTP request: {}", ec.message());
 			return;
 		}
 	});
@@ -62,8 +62,8 @@ void HttpManager::request(http::verb type, const std::string& target, const nloh
 
 	// Read the response data.
 	beast::http::async_read(_stream, buffer, *res, [res](boost::system::error_code ec, std::size_t) {
-		std::cout << "Result: " << res->result() << '\n';
-		std::cout << "ResultJson: " << res->body() << '\n';
+		DEBUG_PRINT("Result: {}", res->reason());
+		DEBUG_PRINT("Body: {}", res->body());
 	});
 };
 
@@ -82,7 +82,7 @@ void HttpManager::resolve() {
 	_resolver.async_resolve(_host, "443", [sharedPtr](boost::system::error_code ec, tcp::resolver::results_type results) {
 		// If an error occurs return nothing.
 		if (ec) {
-			std::cerr << "\033[1;31m[HttpManager] - An error occured while resolving host: " << ec.message() << "\033[0m\n";
+			DEBUG_WARN("An error occured while resolving host: {}", ec.message());
 			return;
 		}
 
@@ -98,7 +98,7 @@ void HttpManager::tcpConnection(asio::ip::tcp::resolver::results_type& results) 
 	beast::get_lowest_layer(_stream).async_connect(results, [sharedPtr](boost::system::error_code ec, tcp::endpoint) {
 		// If an error occurs return.
 		if (ec) {
-			std::cerr << "\033[1;31m[HttpManager] - An error has occured while establishing TCP connection: " << ec.message() << "\033[0m\n";
+			DEBUG_WARN("An error occured while establishing TCP connection: {}", ec.message());
 			return;
 		}
 
@@ -114,11 +114,11 @@ void HttpManager::tlsHandshake() {
 	_stream.async_handshake(asio::ssl::stream_base::client, [sharedPtr](boost::system::error_code ec) {
 		// If an error occurs throw it.
 		if (ec) {
-			std::cerr << "\033[1;31m[HttpManager] - An error has occured while securing TCP with TLS: " << ec.message() << "\033[0m\n";
+			DEBUG_WARN("An error occured while securing TCP with TLS: {}", ec.message());
 			return;
 		}
 		
 		sharedPtr->initialized = true;
-		std::cout << "[HttpManager] - Connection successfully established.\n";
+		DEBUG_PRINT("Connection successfully established.");
 	});
 };

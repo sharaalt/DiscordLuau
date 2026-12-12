@@ -18,7 +18,7 @@
 #include <functional>
 #include <memory>
 
-#include <EventDispatcher.hpp>
+#include <core/Utils/EventDispatcher.hpp>
 #include <nlohmann/json.hpp>
 
 #include "Types.hpp"

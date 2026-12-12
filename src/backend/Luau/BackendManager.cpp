@@ -57,13 +57,13 @@ void BackendManager::initialize() {
 	
 	// Update the VM active to true and print success.
 	vmActive = true;
-	std::cout << "[BackendManager] - Luau VM initalized." << '\n';
+	DEBUG_PRINT("Luau VM initialized.");
 }
 
 void BackendManager::destroy() {
 	// If the VM is active prevent the destroy function from being called.
 	if (!vmActive) {
-		std::cout << "[BackendManager] - No luau VM active, cannot call destroy." << '\n';
+		DEBUG_WARN("No luau VM active, cannot call destroy.");
 		return;
 	}
 
@@ -71,7 +71,7 @@ void BackendManager::destroy() {
 	state.reset();
 
 	// Print success and update the state lock.
-	std::cout << "[BackendManager] - Luau VM closed." << '\n';
+	DEBUG_WARN("Luau VM closed.");
 	vmActive = false;
 }
 
@@ -93,13 +93,13 @@ void BackendManager::executeMain() {
 
 	// Check if the file is open.
 	if (!mainFile.is_open()) {
-		std::cerr << "[BackendManager] - An error occured while opening main file.\n";
+		DEBUG_ERROR("An error occured while opening main file.");
 		return;
 	}
 
 	// Check if the stream is good.
 	if (mainFile.fail()) {
-		std::cerr << "[BackendManager] - Stream is not good.\n";
+		DEBUG_ERROR("Stream is not good.");
 		return;
 	}
 	

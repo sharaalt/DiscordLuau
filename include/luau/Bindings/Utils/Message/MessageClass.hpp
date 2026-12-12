@@ -17,8 +17,8 @@
 #include <memory>
 
 #include <luau/Bindings/Utils/Snowflake/SnowflakeClass.hpp>
-#include <RestAPI.hpp>
-#include <Types.hpp>
+#include <core/Networking/RestAPI.hpp>
+#include <core/Utils/Types.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>

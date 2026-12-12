@@ -17,8 +17,10 @@
 #include <iostream>
 #include <vector>
 #include <memory>
+#include <chrono>
+#include <format>
 
-#include <Types.hpp>
+#include <core/Utils/Types.hpp>
 #include <nlohmann/json.hpp>
 
 #include <luau/lualib.h>
@@ -30,6 +32,7 @@ class SnowflakeClass {
 		SnowflakeClass(const nlohmann::json& data);
 
 		const std::string getId();
+		const std::string getCreatedAt();
 	private:
 		const nlohmann::json& _data;
 };

@@ -15,6 +15,7 @@ DiscordClient:connect(secrets.token)
 DiscordClient:on("MESSAGE_CREATE", function(message)
 	print(message.isBot)
 	print(message.id)
+	print(message:createdAt())
 	if message.isBot then
 		print("It's a bot!\n")
 		return

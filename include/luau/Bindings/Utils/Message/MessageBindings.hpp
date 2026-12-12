@@ -18,7 +18,7 @@
 
 #include <luau/Bindings/Utils/Message/MessageNative.hpp>
 #include <luau/Bindings/BaseBinding.hpp>
-#include <Types.hpp>
+#include <core/Utils/Types.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>

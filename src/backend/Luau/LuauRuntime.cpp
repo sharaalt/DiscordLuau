@@ -5,7 +5,7 @@ LuauRuntime::LuauRuntime(lua_State& state) : _state(state) {}
 bool LuauRuntime::executeBytecode(std::vector<char> bytecode, const char* chunkName) {
 	// If the vector is empty there's no point in executing empty bytecode.
 	if (bytecode.empty()) {
-		std::cout << "[LuauRuntime] - Cannot execute empty bytecode.";
+		DEBUG_WARN("Cannot execute empty bytecode.");
 		return false;
 	}
 
@@ -16,12 +16,12 @@ bool LuauRuntime::executeBytecode(std::vector<char> bytecode, const char* chunkN
 
 		// If the error is a nullptr theres nothing to print.
 		if (errorMessage == nullptr) {
-			std::cerr << "[LuauRuntime] - An error occured, however no error message was extracted.\n";
+			DEBUG_ERROR("An error occured, however no error message was extracted.");
 			return false;
 		}
 
 		// Return and throw the error message.
-		std::cerr << "[LuauRuntime] - An error occured while loading bytecode: " << errorMessage << '\n';
+		DEBUG_WARN("An error occured while loading bytecode: {}", errorMessage);
 		lua_error(&_state);
 
 		lua_pop(&_state, 1);
@@ -37,12 +37,12 @@ bool LuauRuntime::executeBytecode(std::vector<char> bytecode, const char* chunkN
 
 		// If the error is a nullptr theres nothing to print.
 		if (errorMessage == nullptr) {
-			std::cerr << "[LuauRuntime] - An error occured, however no error message was extracted.\n";
+			DEBUG_ERROR("An error occured, however no error message was extracted.");
 			return false;
 		}
 
 		// Return and throw the error message.
-		std::cerr << "[LuauRuntime] - An error occured while executing bytecode: " << errorMessage << '\n';
+		DEBUG_WARN("An error occured while executing bytecode: {}", errorMessage);
 		lua_error(&_state);
 
 		lua_pop(&_state, 1);
@@ -50,7 +50,7 @@ bool LuauRuntime::executeBytecode(std::vector<char> bytecode, const char* chunkN
 		return false;
 	}
 
-	std::cout << "[LuauRuntime] - Sucessfully executed bytecode.\n";
+	DEBUG_PRINT("Sucessfully executed bytecode.");
 
 	return true;
 }

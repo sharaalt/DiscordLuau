@@ -21,8 +21,8 @@
 #include <luau/lua.h>
 #include <luau/luacode.h>
 
-#include <EventDispatcher.hpp>
-#include <Types.hpp>
+#include <core/Utils/EventDispatcher.hpp>
+#include <core/Utils/Types.hpp>
 #include <luau/LuauCompiler.hpp>
 #include <luau/LuauRuntime.hpp>
 #include <luau/BindingManager.hpp>

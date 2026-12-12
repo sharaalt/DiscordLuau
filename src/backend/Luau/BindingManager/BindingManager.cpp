@@ -13,7 +13,7 @@ void BindingManager::registerBindings() {
 	messageNative.registerBindings(_state, *lockedcntxt);
 
 	// Print a success message.
-	std::cout << "[BindingManager] - Successfully registered bindings." << '\n';
+	DEBUG_PRINT("Sucessfully registered bindings.");
 	return;
 }
 
@@ -24,7 +24,7 @@ void BindingManager::registerFunction(const char* funcName, lua_CFunction func) 
 
 	// If the global is assigned don't overwrite it.
 	if (funcExists != LUA_TNIL) {
-		std::cerr << "[BindingManager] - Global already exists with the name " << funcName << '\n';
+		DEBUG_WARN("Global already exists with the name: {}", funcName);
 		return;
 	}
 
@@ -33,7 +33,7 @@ void BindingManager::registerFunction(const char* funcName, lua_CFunction func) 
 	lua_setglobal(&_state, funcName);
 
 	// Print a success messsage than return.
-	std::cout << "[BindingManager] - Assigned a new global func with the name: " << funcName << '\n';
+	DEBUG_PRINT("Assigned a new global func with the name: {}", funcName);
 	return;
 }
 

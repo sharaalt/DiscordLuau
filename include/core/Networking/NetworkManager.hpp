@@ -25,8 +25,8 @@
 #include <boost/beast/ssl.hpp>
 #include <boost/beast/websocket.hpp>
 
-#include "EventDispatcher.hpp"
-#include "HttpManager.hpp"
+#include "core/Utils/EventDispatcher.hpp"
+#include "core/Networking/HttpManager.hpp"
 
 namespace asio = boost::asio;
 namespace beast = boost::beast;

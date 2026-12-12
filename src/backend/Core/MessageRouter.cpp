@@ -1,4 +1,4 @@
-#include "MessageRouter.hpp"
+#include "core/Utils/MessageRouter.hpp"
 
 void MessageRouter::handleCode(const int& opCode, const nlohmann::json& data) {
 	// Access the OP codes handler.
@@ -6,12 +6,12 @@ void MessageRouter::handleCode(const int& opCode, const nlohmann::json& data) {
 
 	// If there is no assigned handler return.
 	if (handler == handlers.end()) {
-		std::cout << "[MessageRouter] - No handler assigned OP Code to: " << opCode << '\n';
+		DEBUG_WARN("No handler assigned OP Code to: {}", opCode);
 		return;
 	}
 
 	// Pop the handler and pass the data through.
-	std::cout << "[MessageRouter] - Handler at OP Code: " << opCode << " called." << '\n';
+	DEBUG_PRINT("Handler at OP Code: {} called.", opCode);
 	handler->second(data);
 }
 
@@ -21,12 +21,12 @@ void MessageRouter::addHandler(const int& opCode, Handler handler) {
 
 	// If second is true we successfully registered the OP code.
 	if (result.second) {
-		std::cout << "[MessageRouter] - Added handler to OP Code: " << opCode << '\n';
+		DEBUG_PRINT("Added handler to OP Code: {}", opCode);
 		return;
 	}
 
 	// If not the OP code already has an existing handler.
-	std::cout << "[MessageRouter] - Handler already registered for OP Code: " << opCode << '\n';
+	DEBUG_WARN("Handler already registered for OP Code: {}", opCode);
 }
 
 void MessageRouter::removeHandler(const int& opCode) {
@@ -35,10 +35,10 @@ void MessageRouter::removeHandler(const int& opCode) {
 
 	// If the OP code was erased print success.
 	if (opCodeHandler) {
-		std::cout << "[MessageRouter] - Successfully deleted OP Code: " << opCode << '\n';
+		DEBUG_PRINT("Successfully deleted OP Code: {}", opCode);
 		return;
 	}
 
 	// If the OP code wasnt erased print a warning.
-	std::cout << "[MessageRouter] - " << opCode << " has no registered handler." << '\n';
+	DEBUG_WARN("{} has no registered handler.", opCode);
 }

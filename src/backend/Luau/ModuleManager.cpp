@@ -56,13 +56,13 @@ bool ModuleManager::loadModule(std::filesystem::path& modulePath, lua_State* sta
 
 	// Check if the file is open.
 	if (!moduleFile.is_open()) {
-		std::cerr << "[ModuleManager] - An error occured while opening the module file.\n";
+		DEBUG_ERROR("An error occured while opening the module file.");
 		return false;
 	}
 
 	// Check if the stream is good.
 	if (moduleFile.bad()) {
-		std::cerr << "[ModuleManager] - Stream is not good.\n";
+		DEBUG_ERROR("Stream is not good.");
 		return false;
 	}
 
@@ -78,12 +78,12 @@ bool ModuleManager::loadModule(std::filesystem::path& modulePath, lua_State* sta
 
 	// Validate the weak ptrs.
 	if (!lockedRuntime ) {
-		std::cerr << "[ModuleManager] - Runtime pointer invalid.\n";
+		DEBUG_ERROR("Runtime pointer invalid.");
 		return false;
 	}
 
 	if (!lockedCompiler) {
-		std::cerr << "[ModuleManager] - Compiler pointer invalid.\n";
+		DEBUG_ERROR("Compiler pointer invalid.");
 		return false;
 	}
 
@@ -119,7 +119,7 @@ std::variant<int, std::filesystem::path, std::monostate> ModuleManager::findModu
 
 	// If the exstension isn't .luau add one.
 	if (normalizedPath.extension() != ".luau") {
-		std::cout << "[ModuleManager] - File exstension is not .luau, updating.\n";
+		DEBUG_PRINT("File extension is not .luau updating.");
 		normalizedPath.replace_extension(".luau");
 	}
 
@@ -128,13 +128,13 @@ std::variant<int, std::filesystem::path, std::monostate> ModuleManager::findModu
 
 	// Check if the module is already cached.
 	if (refId != std::nullopt) {
-		std::cout << "[ModuleManager] - File already cached.\n";
+		DEBUG_PRINT("File already cached.");
 		return *refId;
 	};
 
 	// If the file doesn't exists return a nullopt.
 	if (!std::filesystem::exists(normalizedPath)) {
-		std::cout << "[ModuleManager] - File does not exist at the path.\n";
+		DEBUG_WARN("File does not exist at the path.");
 		return std::monostate{};
 	}
 
@@ -147,7 +147,7 @@ void ModuleManager::cacheModule(std::filesystem::path& modulePath, lua_State* st
 
 	// If it's already cached return.
 	if (cached != std::nullopt) {
-		std::cout << "[ModuleManager] - Module already cached.\n";
+		DEBUG_WARN("Module already cached.");
 		return;
 	}
 
@@ -156,7 +156,7 @@ void ModuleManager::cacheModule(std::filesystem::path& modulePath, lua_State* st
 
 	// Cache the module and print success.
 	cache.emplace(modulePath, modRef);
-	std::cout << "[ModuleManager] - " << modulePath.filename() << " has been cached.\n";
+	DEBUG_PRINT("{} has been cached.", modulePath.filename().string());
 
 	return;
 }
@@ -165,7 +165,7 @@ std::optional<int> ModuleManager::isCached(const std::filesystem::path& modulePa
 	auto cacheModule = cache.find(modulePath);
 
 	if (cacheModule == cache.end()) {
-		std::cout << "[ModuleManager] - " << modulePath.filename() << " is not cached.\n";
+		DEBUG_WARN("{} is not cached.", modulePath.filename().string());
 		return std::nullopt;
 	}
 

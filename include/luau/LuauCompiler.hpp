@@ -17,6 +17,7 @@
 #include <memory>
 #include <iostream>
 #include <string>
+#include <core/Utils/Types.hpp>
 
 #include <luau/lua.h>
 #include <luau/luacode.h>

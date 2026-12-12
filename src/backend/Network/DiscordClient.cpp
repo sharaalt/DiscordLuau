@@ -1,4 +1,4 @@
-#include "DiscordClient.hpp"
+#include "core/Networking/DiscordClient.hpp"
 
 namespace ErrorHandlers {
 	static void heartbeatError(const boost::system::error_code ec) {
@@ -29,7 +29,7 @@ void DiscordClient::connect(const std::string& token, const int& intents) {
 
 void DiscordClient::disconnect() {
 	_dispatcher->once("NetworkDisconnect", [this](const nlohmann::json&) {
-		std::cout << "[DiscordClient] - Sucessfully disconnected the websocket connection." << '\n';
+		DEBUG_PRINT("Sucessfully disconnected the websocket connection.");
 		_context.stop();
 	});
 
@@ -47,7 +47,7 @@ LuauContext DiscordClient::returnContext() {
 void DiscordClient::initalize() {
 	// Event Dispatcher Handlers
 	_dispatcher->on("NetworkEvent", [this](const nlohmann::json& data) {
-		std::cout << "[DiscordClient] - Data recieved from websocket." << '\n';
+		DEBUG_PRINT("Data recieved from websocket.");
 
 		// Get the OP code and handle it.
 		int opCode = data["op"];
@@ -56,7 +56,7 @@ void DiscordClient::initalize() {
 
 	// OP Code Handlers
 	_messageRouter.addHandler(0, [this](const nlohmann::json& data) {
-		std::cout << "[DiscordClient] - Event dispatched." << '\n';
+		DEBUG_PRINT("Event dispatched.");
 		
 		// Retrieve the "t" field.
 		const std::string tField = data["t"];
@@ -97,7 +97,7 @@ void DiscordClient::initalize() {
 void DiscordClient::identify() {
 	// If already identified return.
 	if (identified) {
-		std::cout << "[DiscordClient] - Already identified." << '\n';
+		DEBUG_WARN("Already identified.");
 		return;
 	}
 
@@ -122,7 +122,7 @@ void DiscordClient::identify() {
 void DiscordClient::startHeartbeat() {
 	// If the heartbeat is active no need to begin a new one.
 	if (heartbeatType.HeartbeatActive) {
-		std::cout << "[DiscordClient] - Heartbeat already active." << '\n';
+		DEBUG_WARN("Heartbeat already active.");
 		return;
 	}
 
@@ -139,12 +139,12 @@ void DiscordClient::scheduleAckTimer() {
 			if (ec == asio::error::operation_aborted) return;
 
 			if (ec) {
-				std::cout << "[DiscordClient] - An error has occured: " << ec.message() << '\n';
+				DEBUG_ERROR("An error has occured: {}", ec.message());
 				return;
 			}
 
 			if (heartbeatType.HeartbeatProcessing) {
-				std::cout << "[DiscordClient] - OP Code 11 has not been recieved within the allotted time." << '\n';
+				DEBUG_WARN("OP Code 11 has not been recieved within the allotted time.");
 				this->handleDisconnect();
 				return;
 			}
@@ -154,12 +154,12 @@ void DiscordClient::scheduleAckTimer() {
 
 void DiscordClient::scheduleHeartbeat() {
 	if (heartbeatType.HeartbeatScheduled) {
-		std::cout << "[DiscordClient] - A heartbeat is already scheduled." << '\n';
+		DEBUG_WARN("A heartbeat is already scheduled.");
 		return;
 	}
 
 	heartbeatType.HeartbeatScheduled = true;
-	std::cout << "[DiscordClient] - Heartbeat event scheduled." << '\n';
+	DEBUG_PRINT("Heartbeat event scheduled.");
 
 	// Setup timer.
 	_timer.expires_after(std::chrono::milliseconds(_heartbeatInterval));
@@ -170,7 +170,7 @@ void DiscordClient::scheduleHeartbeat() {
 			if (ec == asio::error::operation_aborted) return;
 
 			if (ec) {
-				std::cerr << "[DiscordClient] - An error occured while waiting for timer: " << ec.message() << '\n';
+				DEBUG_ERROR("An error occured while waiting for timer: {}", ec.message());
 
 				heartbeatType.HeartbeatScheduled = false;
 				ErrorHandlers::heartbeatError(ec);
@@ -198,7 +198,7 @@ void DiscordClient::sendHeartbeat() {
 	heartbeatType.HeartbeatScheduled = false;
 
 	// Indicate the heartbeat has been sent.
-	std::cout << "[DiscordClient] - Heratbeat sent." << '\n';
+	DEBUG_PRINT("Heartbeat sent.");
 
 	// Schedule the next heartbeat and the ack timer.
 	this->scheduleAckTimer();
@@ -207,7 +207,7 @@ void DiscordClient::sendHeartbeat() {
 
 void DiscordClient::handleDisconnect() {
 	if (reconnecting) {
-		std::cout << "[DiscordClient] - Already reconnecting." << '\n';
+		DEBUG_WARN("Already reconnecting.");
 		return;
 	}
 
@@ -219,7 +219,8 @@ void DiscordClient::handleDisconnect() {
 	// Dump the active timer and print a reconnection message.
 	_timer.cancel();
 	_ackTimer.cancel();
-	std::cout << "[DiscordClient] - Attempting to reconnect with websocket." << '\n';
+
+	DEBUG_PRINT("Attempting to reconnect with websocket.");
 
 	// Close the websocket connection & call reconnect.
 	_networkManager.close();
@@ -229,7 +230,7 @@ void DiscordClient::handleDisconnect() {
 void DiscordClient::reconnect() {
 	// If reconnecting is true return, we're already reconnecting.
 	if (reconnecting) {
-		std::cout << "[DiscordClient] - Already reconnecting." << '\n';
+		DEBUG_WARN("Already reconnecting.");
 		return;
 	}
 

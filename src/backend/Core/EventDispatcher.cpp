@@ -1,4 +1,4 @@
-#include "EventDispatcher.hpp"
+#include "core/Utils/EventDispatcher.hpp"
 
 EventDispatcherProxy EventDispatcher::on(const std::string& eventName, std::function<void(const nlohmann::json&)> callback) {
 	// Create's a new event if it already doesn't exist.
@@ -11,7 +11,7 @@ EventDispatcherProxy EventDispatcher::on(const std::string& eventName, std::func
 	index.push_back(std::move(callbackItem));
 
 	// Return the callbackId and print success.
-	std::cout << "[EventDispatcher] - Successfully added a new callback with ID: " << callbackId << '\n';
+	DEBUG_PRINT("Successfully added a new callback with ID: {}", callbackId);
 	return callbackProxy;
 };
 
@@ -26,7 +26,7 @@ void EventDispatcher::once(const std::string& eventName, std::function<void(cons
 	index.push_back(std::move(callbackItem));
 
 	// Return the callbackId and print success.
-	std::cout << "[EventDispatcher] - Successfully added a new callback with ID: " << callbackId << " this is a one time callback." << '\n';
+	DEBUG_PRINT("Successfully added a new callback with ID: {} this is a one time callback.", callbackId);
 }
 
 void EventDispatcher::emit(const std::string& eventName, const nlohmann::json& data) {
@@ -35,7 +35,7 @@ void EventDispatcher::emit(const std::string& eventName, const nlohmann::json& d
 
 	// If the event isn't already cached return.
 	if (cacheCallbacks == callbackCache.end()) {
-		std::cout << "[EventDispatcher] - No callbacks exist for " << eventName << "." << '\n';
+		DEBUG_WARN("No callbacks exist for: {}", eventName);
 		return;
 	}
 
@@ -50,21 +50,21 @@ void EventDispatcher::emit(const std::string& eventName, const nlohmann::json& d
 		if (callbackStruct.executeOnce) {
 			callbacks.erase(callbacks.begin() + i);
 			i--;
-			std::cout << "[EventDispatcher] - Popped a once callback." << '\n';
+			DEBUG_PRINT("Popped a once callback.");
 		}
 	};
 
 	// Print success.
-	std::cout << "[EventDispatcher] - Callbacks for " << eventName << " sucessfully called." << '\n';
+	DEBUG_PRINT("Callbacks for {} sucessfully called.", eventName);
 };
 
 void EventDispatcher::remove(const int callbackId, const std::string& eventName) {
 	// Find the callbacks in the cache.
-	auto cacheCallbacks = callbackCache.find(eventName);
+	auto cacheCallbacks = callbackCache.find(eventName);	
 
 	// If there's no cached event's there's no point in finding.
 	if (cacheCallbacks == callbackCache.end()) {
-		std::cout << "[EventDispatcher] - No callbacks exist for " << eventName << "." << '\n';
+		DEBUG_WARN("No callbacks exist for {}.", eventName);
 		return;
 	}
 
@@ -77,7 +77,7 @@ void EventDispatcher::remove(const int callbackId, const std::string& eventName)
 		if (callbackStruct.callbackId == callbackId) {
 			callbacks.erase(callbacks.begin() + i);
 			i--;
-			std::cout << "[EventDispatcher] - Callback with ID: " << callbackId << " destroyed." << '\n';
+			DEBUG_PRINT("[EventDispatcher] - Callback with ID: {} destroyed.", callbackId);
 			break;
 		}
 	}

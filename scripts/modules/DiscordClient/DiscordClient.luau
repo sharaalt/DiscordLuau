@@ -17,6 +17,21 @@ local native: Types.__DiscordNative = __DiscordNative
 local Discord = {}
 Discord.__index = Discord
 
+--[[
+	Set's the intents of the bot.
+
+	```luau
+		local DiscordClient = require("./modules/DiscordClient/DiscordClient")
+		local intents = require("./modules/DiscordClient/IntentsValues")
+
+		local intent = intents.Guilds + intents.MessageContent + intents.GuildMessages
+
+		DiscordClient:setIntents(intent)
+	```
+
+	@param intent number -- The intent number you want to set.
+	@return void
+]]
 function Discord:setIntents(intent: number): ()
 	if typeof(intent) ~= "number" then
 		print("[DiscordClientLuau] - Type of intent must be a number.\n")

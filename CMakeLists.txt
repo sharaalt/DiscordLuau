@@ -36,6 +36,7 @@ add_executable(DiscordLuau
 if (MSVC)
     target_compile_options(DiscordLuau PRIVATE /bigobj /Zi)
     target_link_options(DiscordLuau PRIVATE /INCREMENTAL)
+    target_compile_options(DiscordLuau PRIVATE /Zc:preprocessor)
 endif()
 
 target_include_directories(DiscordLuau

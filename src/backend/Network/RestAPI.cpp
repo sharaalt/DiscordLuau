@@ -1,4 +1,4 @@
-#include <RestAPI.hpp>
+#include <core/Networking/RestAPI.hpp>
 
 RestAPI::RestAPI(const std::string& token, std::shared_ptr<HttpManager> manager) : _token(token), _manager(manager) {}
 

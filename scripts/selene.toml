@@ -1,1 +1,4 @@
+exclude=[ "scripts/definitions/*", "**.d.luau"]
+
+[config]
 std="luau"

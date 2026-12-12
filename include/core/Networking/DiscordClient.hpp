@@ -16,10 +16,10 @@
 
 #include <memory>
 
-#include "EventDispatcher.hpp"
-#include "RestAPI.hpp"
-#include "NetworkManager.hpp"
-#include "MessageRouter.hpp"
+#include <core/Utils/EventDispatcher.hpp>
+#include <core/Networking/RestAPI.hpp>
+#include <core/Networking/NetworkManager.hpp>
+#include <core/Utils/MessageRouter.hpp>
 
 class DiscordClient {
 	public:

@@ -18,7 +18,7 @@
 #include <map>
 #include <functional>
 
-#include <EventDispatcherProxy.hpp>
+#include <core/Utils/EventDispatcherProxy.hpp>
 #include <nlohmann/json.hpp>
 
 #include "Types.hpp"

@@ -17,7 +17,7 @@
 #include <vector>
 #include <memory>
 
-#include <Types.hpp>
+#include <core/Utils/Types.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>

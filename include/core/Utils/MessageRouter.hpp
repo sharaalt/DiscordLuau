@@ -17,6 +17,7 @@
 #include <vector>
 #include <map>
 #include <functional>
+#include <core/Utils/Types.hpp>
 
 #include <nlohmann/json.hpp>
 

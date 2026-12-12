@@ -11,6 +11,6 @@ std::vector<char> LuauCompiler::compile(const char* source) {
 	free(byteCode);
 
 	// Print success and return the bytecode.
-	std::cout << "[LuauCompiler] - Sucessfully compiled into bytecode." << '\n';
+	DEBUG_PRINT("Sucessfully compiled into bytecode.");
 	return bytecodeBuffer;
 }

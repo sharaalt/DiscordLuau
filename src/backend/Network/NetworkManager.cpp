@@ -1,4 +1,4 @@
-#include <NetworkManager.hpp>
+#include <core/Networking/NetworkManager.hpp>
 
 /*
 	There's probably a better way to do this instead of namespaces, however I'll use this for now.
@@ -6,37 +6,37 @@
 namespace NetworkErrors {
 	static void handle(const boost::system::error_code ec) {
 		if (ec) {
-			std::cerr << "[NetworkManager] - An error has occured: " << ec.message() << '\n';
+			DEBUG_WARN("An error has occured: {}", ec.message());
 		}
 	};
 
 	static void handleClose(const boost::system::error_code ec, bool& isClosing, bool& isConneted) {
 		if (ec) {
-			std::cerr << "[NetworkManager] - An error occured while closing websocket: " << ec.message() << '\n';
+			DEBUG_WARN("An error occured while closing websocket: {}", ec.message());
 			return;
 		}
 
 		isClosing = false;
 		isConneted = false;
-		std::cout << "[NetworkManager] - Successfully closed websocket connection." << '\n';
+		DEBUG_PRINT("Sucessfully closed websocket connection.");
 	}
 
 	static void handleWrite(const boost::system::error_code ec) {
 		if (ec) {
-			std::cerr << "[NetworkManager] - An error occured while writing data: " << ec.message() << '\n';
+			DEBUG_WARN("An error occured while closing writing data: {}", ec.message());
 			return;
 		}
 
-		std::cout << "[NetworkManager] - Successfully written data to the websocket." << '\n';
+		DEBUG_PRINT("Successfully written data to the websocket.");
 	}
 
 	static void handleRead(const boost::system::error_code ec) {
 		if (ec) {
-			std::cerr << "[NetworkManager] - An error occured while reading data: " << ec.message() << '\n';
+			DEBUG_WARN("An error occured while closing reading data: {}", ec.message());
 			return;
 		}
 
-		std::cout << "[NetworkManager] - Successfully read data from the websocket." << '\n';
+		DEBUG_PRINT("Sucessfully read data from the websocket.");
 	}
 }
 
@@ -51,7 +51,7 @@ NetworkManager::NetworkManager(asio::io_context& context, std::shared_ptr<EventD
 // ==================
 void NetworkManager::connect(const std::string& host, const std::string& port, const std::string& path) {	
 	if (isConnected) {
-		std::cout << "[NetworkManager] - Websocket already connected." << '\n';
+		DEBUG_WARN("Websocket already connected.");
 		return;
 	}
 
@@ -71,7 +71,7 @@ void NetworkManager::connect(const std::string& host, const std::string& port, c
 
 void NetworkManager::asyncRead() {
 	if (!isConnected) {
-		std::cout << "[NetworkManager] - Cannot begin reading if connection has not been established." << '\n';
+		DEBUG_WARN("Cannot begin reading if connection has not been established.");
 		return;
 	}
 
@@ -118,8 +118,8 @@ void NetworkManager::asyncWrite(const nlohmann::json& bufferData) {
 void NetworkManager::close() {
 	// If the websocket is closed return.
 	if (!isConnected) {
-		std::cout << "[NetworkManager] - Cannot close a closed websocket." << '\n';
-		return; 
+		DEBUG_WARN("Cannot close a closed websocket.");
+		return;
 	}
 
 	isClosing = true;
@@ -183,7 +183,7 @@ void NetworkManager::websocketHandshake() {
 
 		// Indicate the connection has been establish and print success.
 		isConnected = true;
-		std::cout << "[NetworkManager] - Websocket connection established." << '\n';
+		DEBUG_PRINT("Websocket connection established.");
 
 		// Emit a empty network event once connected.
 		_dispatcher->emit("NetworkConnect", {});

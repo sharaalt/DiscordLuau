@@ -16,10 +16,9 @@
 #include <vector>
 #include <memory>
 #include <unordered_map>
-#include <vector>
 
 #include <luau/Bindings/Utils/Message/MessageClass.hpp>
-#include <Types.hpp>
+#include <core/Utils/Types.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>
@@ -41,7 +40,10 @@ class MessageNative {
 			{ "isBot", MessageNative::isBot },
 		};
 
-		inline const static std::vector<std::string> inheritedMethods = { "id" };
+		inline const static std::unordered_map<std::string, int> inheritedMethods = {
+			{ "createdAt", 2 }, 
+			{ "id", 2 },
+		};
 };
 
 #endif // !MESSAGE_NATIVE_HPP

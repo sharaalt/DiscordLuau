@@ -19,7 +19,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include <HttpManager.hpp>
+#include <core/Networking/HttpManager.hpp>
 
 class RestAPI {
 	public:

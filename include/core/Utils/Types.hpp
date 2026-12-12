@@ -9,10 +9,16 @@
 #include <luau/lua.h>
 #include <luau/luacode.h>
 #include <nlohmann/json.hpp>
+#include <core/Utils/DebugLibrary.hpp>
 
 class EventDispatcher;
 class DiscordClient;
 class RestAPI;
+
+// Marcos
+#define DEBUG_PRINT(message, ...) DebugLibrary::print(message, std::source_location::current() __VA_OPT__(,) __VA_ARGS__)
+#define DEBUG_WARN(message, ...) DebugLibrary::warn(message, std::source_location::current() __VA_OPT__(,) __VA_ARGS__)
+#define DEBUG_ERROR(message, ...) DebugLibrary::error(message, std::source_location::current() __VA_OPT__(,) __VA_ARGS__)
 
 struct CallbackType {
 	std::function<void(const nlohmann::json&)> callback;
