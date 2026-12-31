@@ -16,10 +16,12 @@
 #include <iostream>
 #include <vector>
 #include <memory>
+#include <unordered_map>
 
 #include <core/Utils/Types.hpp>
 #include <core/Networking/DiscordClient.hpp>
 #include <core/Utils/EventDispatcher.hpp>
+#include <luau/ClassManager.hpp>
 #include <luau/Bindings/Utils/Message/MessageClass.hpp>
 
 #include <luau/lualib.h>

@@ -65,13 +65,19 @@ void DiscordClient::initalize() {
 		int sequenceNumber = data["s"];
 		_sequenceNumber = sequenceNumber;
 
-		std::cout << "Inbound Field: " << tField << '\n';
-		_dispatcher->emit(tField, data);
 
-		if (tField == "READY") {
-			identified = true;
-			return;
-		};
+		if (eventMap.contains(tField)) {
+			const std::string& fieldName = eventMap.at(tField);
+			std::cout << "Inbound Field: " << fieldName << '\n';
+			_dispatcher->emit(fieldName, data);
+			
+			if (fieldName == "ready") {
+				identified = true;
+				return;
+			};
+		} else {
+			DEBUG_WARN("Event {} not mapped.", tField);
+		}
 	});
 
 	_messageRouter.addHandler(1, [this](const nlohmann::json& data) {

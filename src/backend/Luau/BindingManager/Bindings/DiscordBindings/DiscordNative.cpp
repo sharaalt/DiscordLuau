@@ -79,14 +79,23 @@ int DiscordNative::on(lua_State* state) {
 
 	// If there's more or less params we throw an error.
 	if (params != 2) {
-		luaL_error(state, "[DiscordNativeOn] - Not enough or too many parameters we're given.\n");
+		luaL_error(state, "[DiscordNativeOn] - Not enough or too many parameters were given.\n");
 		return 0;
 	}
 
 	// Extract the event name and validate the function.
-	std::cout << "LuaType1: " << lua_type(state, 1) << '\n';
 	std::string eventName = luaL_checkstring(state, 1);
 	luaL_checktype(state, 2, LUA_TFUNCTION);
+
+	// Retrive the reference from the cache.
+	const int refId = ClassManager::searchClass(eventName);
+	std::cout << "ReferedId: " << refId << '\n';
+
+	// If there no ref throw and error.
+	//if (refId == LUA_NOREF) {
+	//	luaL_error(state, "[DiscordNativeOn] - No associated class with the called event.\n");
+	//	return 0;
+	//}
 
 	// Ref the lua function than pop it.
 	int funcRef = lua_ref(state, 2);
@@ -102,32 +111,43 @@ int DiscordNative::on(lua_State* state) {
 	}
 
 	// Setup the listener.
-	lockedDispatcher->on(eventName, [funcRef, eventName, context, state](const nlohmann::json& data) {
+	lockedDispatcher->on(eventName, [refId, funcRef, state](const nlohmann::json& data) {
 		// Keep the ref alive for later uses.
 		lua_getref(state, funcRef);
+		lua_createtable(state, 1, 0);
 
-		if (eventName == "MESSAGE_CREATE") {
-			// Create a new user data object.
-			void* messageData = lua_newuserdatataggedwithmetatable(state, sizeof(std::shared_ptr<MessageClass>), 1);
+		// Get the class ref and retrive the "new" function.
+		lua_getref(state, refId);
 
-			// Construct a new MessageClass and assign it with constructor new.
-			std::shared_ptr<MessageClass> messageObj = std::make_shared<MessageClass>(data, context->RestAPI);
-			new(messageData) std::shared_ptr<MessageClass>(messageObj);
+		std::cout << "Size: " << lua_gettop(state) << '\n';
+
+		if (lua_istable(state, 3)) {
+			lua_getfield(state, 3, "new");
+			std::cout << lua_type(state, 4) << '\n';
 		}
-		else {
-			jsonToTable(state, data);
-		}
+
+		//if (eventName == "MESSAGE_CREATE") {
+		//	// Create a new user data object.
+		//	void* messageData = lua_newuserdatataggedwithmetatable(state, sizeof(std::shared_ptr<MessageClass>), 1);
+
+		//	// Construct a new MessageClass and assign it with constructor new.
+		//	std::shared_ptr<MessageClass> messageObj = std::make_shared<MessageClass>(data, context->RestAPI);
+		//	new(messageData) std::shared_ptr<MessageClass>(messageObj);
+		//}
+		//else {
+		//	jsonToTable(state, data);
+		//}
 
 		if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
 			const char* error = lua_tostring(state, -1);
 			std::cout << "Lua Error: " << error << '\n';
 
-			luaL_error(state, "[DiscordNativeOn]- An error occured while executing a protected call.\n");
+			luaL_error(state, "[DiscordNativeOn] - An error occured while executing a protected call.\n");
 			return 0;
 		}
 
 		return 0;
-		});
+	});
 
 	return 0;
 }

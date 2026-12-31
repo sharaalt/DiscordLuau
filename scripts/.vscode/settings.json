@@ -3,4 +3,5 @@
     "luau-lsp.types.definitionFiles": {
         "default": "globals.d.luau",
     },
+    "stylua.targetReleaseVersion": "latest",
 }

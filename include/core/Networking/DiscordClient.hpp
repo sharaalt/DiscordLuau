@@ -58,6 +58,11 @@ class DiscordClient {
 		int _sequenceNumber = NULL;
 		bool identified = false;
 		bool reconnecting = false;
+		std::map<std::string, std::string> eventMap = {
+			{ "READY", "ready" },
+			{ "MESSAGE_CREATE", "messageCreate" },
+			{ "GUILD_CREATE", "guildCreate" },
+		};
 
 		HeartbeatType heartbeatType;
 

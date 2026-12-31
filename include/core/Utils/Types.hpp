@@ -32,6 +32,12 @@ struct IdentificationType {
 	bool Identified;
 };
 
+struct ClassCache {
+	std::string className;
+	int classId;
+	int refId;
+};
+
 struct HeartbeatType {
 	bool HeartbeatActive = false;
 	bool HeartbeatProcessing = false;

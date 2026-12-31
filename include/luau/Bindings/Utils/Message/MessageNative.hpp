@@ -18,6 +18,7 @@
 #include <unordered_map>
 
 #include <luau/Bindings/Utils/Message/MessageClass.hpp>
+#include <luau/InheritanceManager.hpp>
 #include <core/Utils/Types.hpp>
 
 #include <luau/lualib.h>

@@ -1,5 +1,5 @@
 /*
-	@file SnowflakeClass.hpp
+	@file SnowflakeBindings.hpp
 	@author sharafzada
 	@date 2026-12-9
 	@brief Luau bindings.
