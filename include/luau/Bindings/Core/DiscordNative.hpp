@@ -22,7 +22,6 @@
 #include <core/Networking/DiscordClient.hpp>
 #include <core/Utils/EventDispatcher.hpp>
 #include <luau/ClassManager.hpp>
-#include <luau/Bindings/Utils/Message/MessageClass.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>

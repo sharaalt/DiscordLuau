@@ -1,12 +1,5 @@
 #include <luau/BackendManager.hpp>
 
-namespace UtilFunctions {
-	static void destroyMessagePtr(lua_State* state, void* data) {
-		auto* message = static_cast<std::shared_ptr<MessageClass>*>(data);
-		message->~shared_ptr();
-	}
-}
-
 BackendManager::BackendManager(std::shared_ptr<LuauContext> _context) : context(_context) {}
 
 // =================
@@ -41,9 +34,6 @@ void BackendManager::initialize() {
 	// Store global variables.
 	lua_pushlightuserdata(state.get(), manager.get());
 	lua_setfield(state.get(), LUA_REGISTRYINDEX, "ModuleManager");
-
-	// Link metatable deconstructors.
-	lua_setuserdatadtor(state.get(), 1, UtilFunctions::destroyMessagePtr);
 
 	// Register the bindings.
 	bindings->registerFunction("require", StaticRequire);

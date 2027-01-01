@@ -8,9 +8,8 @@ void BindingManager::registerBindings() {
 	auto lockedcntxt = cntxt.get();
 
 	// Register bindings with the locked context.
-	snowflakeNative.registerBindings(_state, *lockedcntxt);
 	discordNative.registerBindings(_state, *lockedcntxt);
-	messageNative.registerBindings(_state, *lockedcntxt);
+	restNative.registerBindings(_state, *lockedcntxt);
 
 	// Print a success message.
 	DEBUG_PRINT("Sucessfully registered bindings.");

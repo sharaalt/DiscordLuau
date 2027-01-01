@@ -16,9 +16,8 @@
 #include <memory>
 
 #include <core/Utils/Types.hpp>
-#include <luau/Bindings/Utils/Message/MessageBindings.hpp>
 #include <luau/Bindings/Core/DiscordBindings.hpp>
-#include <luau/Bindings/Utils/Snowflake/SnowflakeBindings.hpp>
+#include <luau/Bindings/Core/RestAPI/RestApiBindings.hpp>
 
 #include <luau/lualib.h>
 #include <luau/lua.h>
@@ -36,9 +35,8 @@ class BindingManager {
 		bool isInitialized() const;
 	private:
 		// Classes
-		SnowflakeBindings snowflakeNative;
 		DiscordBindings discordNative;
-		MessageBindings messageNative;
+		RestApiBindings restNative;
 
 		// Variables
 		std::weak_ptr<LuauContext> context;

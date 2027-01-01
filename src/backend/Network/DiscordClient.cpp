@@ -25,6 +25,8 @@ void DiscordClient::connect(const std::string& token, const int& intents) {
 	// Move the intents and token.
 	_token = std::move(token);
 	_intents = intents;
+
+	std::cout << _token << '\n';
 }
 
 void DiscordClient::disconnect() {

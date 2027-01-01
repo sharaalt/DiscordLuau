@@ -1,7 +1,7 @@
 {
     "luau-lsp.platform.type": "standard",
     "luau-lsp.types.definitionFiles": {
-        "default": "globals.d.luau",
+        "default": "definitions/globals.d.luau",
     },
     "stylua.targetReleaseVersion": "latest",
 }

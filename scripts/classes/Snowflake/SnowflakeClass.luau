@@ -14,8 +14,11 @@ local SnowflakeClass = {}
 SnowflakeClass.__index = SnowflakeClass
 SnowflakeClass._classId = 1
 
-function SnowflakeClass.new()
+function SnowflakeClass.new(data)
 	local self = setmetatable({}, SnowflakeClass)
+
+	-- Variables
+	self._data = data
 
 	return self
 end
@@ -25,6 +28,8 @@ end
 -- ==================
 function SnowflakeClass:getId() end
 
-function SnowflakeClass:getCreatedAt() end
+function SnowflakeClass:getCreatedAt()
+	print("NOW!")
+end
 
 return SnowflakeClass

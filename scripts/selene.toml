@@ -1,4 +1,2 @@
-exclude=[ "scripts/definitions/*", "**.d.luau"]
-
-[config]
 std="luau"
+exclude = ["scripts/definitions/**", "**/*.d.luau"]

@@ -112,39 +112,40 @@ int DiscordNative::on(lua_State* state) {
 
 	// Setup the listener.
 	lockedDispatcher->on(eventName, [refId, funcRef, state](const nlohmann::json& data) {
-		// Keep the ref alive for later uses.
-		lua_getref(state, funcRef);
-		lua_createtable(state, 1, 0);
+		// Note the current stack size.
+		const int top = lua_gettop(state);
 
 		// Get the class ref and retrive the "new" function.
 		lua_getref(state, refId);
 
-		std::cout << "Size: " << lua_gettop(state) << '\n';
+		// Check if the class table is on the stack.
+		if (lua_istable(state, 2)) {
+			// Get the "new" function/field.
+			lua_getfield(state, 2, "new");
+			jsonToTable(state, data);
 
-		if (lua_istable(state, 3)) {
-			lua_getfield(state, 3, "new");
-			std::cout << lua_type(state, 4) << '\n';
+			// Execute the pcall to create a new class instance.
+			if (lua_pcall(state, 1, 1, 0) != LUA_OK) {
+				const char* error = lua_tostring(state, -1);
+				luaL_error(state, "[DiscordNativeOn] - An error occured while creating a new class: %s\n", error);
+			}
+		} else {
+			DEBUG_ERROR("Type of index 2 is not a table.");
 		}
 
-		//if (eventName == "MESSAGE_CREATE") {
-		//	// Create a new user data object.
-		//	void* messageData = lua_newuserdatataggedwithmetatable(state, sizeof(std::shared_ptr<MessageClass>), 1);
+		// Get the function reference and put the new class below it.
+		lua_getref(state, funcRef);
+		lua_pushvalue(state, 3);
 
-		//	// Construct a new MessageClass and assign it with constructor new.
-		//	std::shared_ptr<MessageClass> messageObj = std::make_shared<MessageClass>(data, context->RestAPI);
-		//	new(messageData) std::shared_ptr<MessageClass>(messageObj);
-		//}
-		//else {
-		//	jsonToTable(state, data);
-		//}
-
+		// Execute the callback pcall function.
 		if (lua_pcall(state, 1, 0, 0) != LUA_OK) {
 			const char* error = lua_tostring(state, -1);
-			std::cout << "Lua Error: " << error << '\n';
-
-			luaL_error(state, "[DiscordNativeOn] - An error occured while executing a protected call.\n");
-			return 0;
+			std::cout << "Error: " << error << '\n';
+			luaL_error(state, "[DiscordNativeOn] - An error occured while executing a protected call: %s\n", error);
 		}
+		
+		// Set the stack size back to the previous size.
+		lua_settop(state, top);
 
 		return 0;
 	});

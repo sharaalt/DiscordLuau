@@ -26,12 +26,21 @@ class RestAPI {
 		RestAPI(const std::string& token, std::shared_ptr<HttpManager> manager);
 
 		void post(const nlohmann::json& body, const std::string& endpoint);
+		void get(const nlohmann::json& body, const std::string& endpoint);
+		void put(const nlohmann::json& body, const std::string& endpoint);
+		void patch(const nlohmann::json& body, const std::string& endpoint);
+		void delete_(const nlohmann::json& body, const std::string& endpoint);
 	private:
 		// Depedencies
 		std::shared_ptr<HttpManager> _manager;
 
 		// Variables
 		const std::string& _token;
+
+		// Functions
+		void request(http::verb method, const nlohmann::json& data, const std::string& endpoint);
+		std::map<std::string, std::string> createHeaders() const;
+
 };
 
 #endif // !REST_API_HPP
